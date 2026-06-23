@@ -1,0 +1,101 @@
+company_id,sector,sub_sector
+ABB,Power,Capital Goods
+ADANIENSOL,Power,Power & Utilities
+ADANIENT,Holding Company,Conglomerates
+ADANIGREEN,Power,Renewable Energy
+ADANIPORTS,Ports,Infrastructure
+ADANIPOWER,Power,Power & Utilities
+AMBUJACEM,Cement,Cement
+APOLLOHOSP,Healthcare,Healthcare
+ASIANPAINT,Paint,Paints & Coatings
+ATGL,Energy,Gas Distribution
+AXISBANK,Banking,Private Banks
+BAJAJ-AUTO,Auto,Two Wheelers
+BAJAJFINSV,Holding Company,Diversified Financials
+BAJAJHLDNG,Holding Company,Holding Companies
+BAJFINANCE,NBFC,Consumer Finance
+BANKBARODA,Banking,Public Sector Banks
+BEL,IT,Defence Electronics
+BHARTIARTL,Consumer Goods,Telecommunications
+BHEL,Power,Capital Goods
+BOSCHLTD,Auto,Auto Ancillaries
+BPCL,Energy,Oil & Gas Refining
+BRITANNIA,Consumer Goods,Food Products
+CANBK,Banking,Public Sector Banks
+CHOLAFIN,NBFC,Consumer Finance
+CIPLA,Healthcare,Pharmaceuticals
+COALINDIA,Energy,Mining & Metals
+DABUR,Consumer Goods,Personal Products
+DIVISLAB,Healthcare,Pharmaceuticals
+DLF,Consumer Goods,Real Estate
+DMART,Consumer Goods,Retail
+DRREDDY,Healthcare,Pharmaceuticals
+EICHERMOT,Auto,Two Wheelers
+GAIL,Energy,Gas Distribution
+GODREJCP,Consumer Goods,Personal Products
+GRASIM,Cement,Diversified Industrials
+HAL,Consumer Goods,Defence & Aerospace
+HAVELLS,Consumer Goods,Consumer Electricals
+HCLTECH,IT,IT Services
+HDFCBANK,Banking,Private Banks
+HDFCLIFE,Insurance,Life Insurance
+HEROMOTOCO,Auto,Two Wheelers
+HINDALCO,Consumer Goods,Metals & Mining
+HINDUNILVR,Consumer Goods,FMCG
+ICICIBANK,Banking,Private Banks
+ICICIGI,Insurance,General Insurance
+ICICIPRULI,Insurance,Life Insurance
+INDIGO,Consumer Goods,Airlines
+INDUSINDBK,Banking,Private Banks
+INFY,IT,IT Services
+IOC,Energy,Oil & Gas Refining
+IRCTC,Consumer Goods,Travel & Tourism
+IRFC,NBFC,Speciality Finance
+ITC,Consumer Goods,Diversified FMCG
+JINDALSTEL,Consumer Goods,Steel
+JIOFIN,NBFC,Diversified Financials
+JSWENERGY,Power,Power & Utilities
+JSWSTEEL,Consumer Goods,Steel
+KOTAKBANK,Banking,Private Banks
+LICI,Insurance,Life Insurance
+LODHA,Consumer Goods,Real Estate
+LT,Holding Company,Engineering & Construction
+LTIM,IT,IT Services
+M&M,Auto,Automobiles
+MARUTI,Auto,Automobiles
+MOTHERSON,Auto,Auto Ancillaries
+NAUKRI,Consumer Goods,Internet & Platforms
+NESTLEIND,Consumer Goods,Food Products
+NHPC,Power,Power & Utilities
+NTPC,Power,Power & Utilities
+ONGC,Energy,Oil & Gas Exploration
+PFC,NBFC,Speciality Finance
+PIDILITIND,Consumer Goods,Specialty Chemicals
+PNB,Banking,Public Sector Banks
+POWERGRID,Power,Power Transmission
+RECLTD,NBFC,Speciality Finance
+RELIANCE,Energy,Conglomerates
+SBILIFE,Insurance,Life Insurance
+SBIN,Banking,Public Sector Banks
+SHREECEM,Cement,Cement
+SHRIRAMFIN,NBFC,Consumer Finance
+SIEMENS,Power,Capital Goods
+SUNPHARMA,Healthcare,Pharmaceuticals
+TATACONSUM,Consumer Goods,Food & Beverages
+TATAMOTORS,Auto,Automobiles
+TATAPOWER,Power,Power & Utilities
+TATASTEEL,Consumer Goods,Steel
+TCS,IT,IT Services
+TECHM,IT,IT Services
+TITAN,Consumer Goods,Gems & Jewellery
+TORNTPHARM,Healthcare,Pharmaceuticals
+TRENT,Consumer Goods,Retail
+TVSMOTOR,Auto,Two Wheelers
+ULTRACEMCO,Cement,Cement
+UNIONBANK,Banking,Banking
+UNITDSPR,Consumer Goods,Consumer Goods
+VBL,Consumer Goods,Consumer Goods
+VEDL,Consumer Goods,Consumer Goods
+WIPRO,IT,IT
+ZOMATO,Consumer Goods,Consumer Goods
+ZYDUSLIFE,Consumer Goods,Consumer Goods

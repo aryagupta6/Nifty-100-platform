@@ -1,0 +1,716 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Bluestock | {{ company.company_name }} ({{ company.symbol }}){% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Detail Header */
+    .company-header-card {
+        padding: 2.5rem;
+        margin-bottom: 2rem;
+        border-left: 5px solid var(--primary);
+    }
+
+    .header-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+    }
+
+    .company-name-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+
+    .company-meta-pills {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 0.5rem;
+    }
+
+    .company-meta-link {
+        font-size: 0.85rem;
+        color: var(--primary);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-weight: 600;
+    }
+
+    .company-meta-link:hover {
+        text-decoration: underline;
+    }
+
+    .about-company-text {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        margin-top: 1rem;
+        max-width: 1000px;
+    }
+
+    /* Health Score Card */
+    .score-card {
+        padding: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+    }
+
+    .score-radial {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 160px;
+    }
+
+    .score-circle {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: conic-gradient(var(--primary) 0%, var(--accent) 0%, rgba(255,255,255,0.05) 0%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+    }
+
+    .score-circle-inner {
+        position: absolute;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: #1e293b;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .score-number {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--text-main);
+        line-height: 1;
+    }
+
+    .score-sub {
+        font-size: 0.65rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        font-weight: 700;
+    }
+
+    .score-dims {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        flex: 1;
+        margin-left: 3rem;
+    }
+
+    .dim-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .dim-label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    .dim-val-bar {
+        height: 6px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 3px;
+        overflow: hidden;
+        margin-top: 0.25rem;
+    }
+
+    .dim-val-fill {
+        height: 100%;
+        border-radius: 3px;
+    }
+
+    /* Pros Cons Grid */
+    .insights-grid {
+        margin-bottom: 2rem;
+    }
+
+    .insight-card {
+        border-radius: 12px;
+    }
+
+    .insight-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .pro-title { color: var(--success); }
+    .con-title { color: var(--danger); }
+
+    .insight-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        font-size: 0.9rem;
+    }
+
+    .insight-list li {
+        position: relative;
+        padding-left: 1.25rem;
+    }
+
+    .insight-list li::before {
+        position: absolute;
+        left: 0;
+        font-family: "Font Awesome 6 Free";
+        font-weight: 900;
+    }
+
+    .pro-list li::before { content: "\f00c"; color: var(--success); }
+    .con-list li::before { content: "\f00d"; color: var(--danger); }
+
+    /* Chart Layout */
+    .detail-charts-card {
+        padding: 2rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .chart-selection-tabs {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .chart-tab-btn {
+        background: transparent;
+        border: 1px solid var(--card-border);
+        color: var(--text-muted);
+        padding: 0.5rem 1.25rem;
+        border-radius: 9999px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.85rem;
+        transition: var(--transition);
+    }
+
+    .chart-tab-btn.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #0f172a;
+    }
+
+    .detail-chart-wrapper {
+        position: relative;
+        height: 380px;
+        display: none;
+    }
+
+    .detail-chart-wrapper.active {
+        display: block;
+    }
+
+    /* Statement Tables Tabs */
+    .tabs-card {
+        padding: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .tabs-header {
+        display: flex;
+        border-bottom: 1px solid var(--card-border);
+        margin-bottom: 1.5rem;
+        gap: 1.5rem;
+    }
+
+    .tab-btn {
+        background: transparent;
+        border: none;
+        border-bottom: 3px solid transparent;
+        color: var(--text-muted);
+        padding: 0.75rem 0.5rem;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 700;
+        transition: var(--transition);
+    }
+
+    .tab-btn.active {
+        color: var(--text-main);
+        border-bottom-color: var(--primary);
+    }
+
+    .tab-content {
+        display: none;
+        overflow-x: auto;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    /* Table specifics */
+    .detail-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+
+    .detail-table th, .detail-table td {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .detail-table th {
+        background: rgba(15, 23, 42, 0.3);
+        color: var(--text-muted);
+        font-weight: 600;
+        text-align: left;
+    }
+
+    .detail-table td.numeric {
+        text-align: right;
+        font-weight: 600;
+    }
+
+    .detail-table tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+    }
+
+    @media (max-width: 900px) {
+        .score-card { flex-direction: column; gap: 2rem; }
+        .score-dims { margin-left: 0; width: 100%; grid-template-columns: repeat(2, 1fr); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+    <!-- Header Section -->
+    <div class="card company-header-card">
+        <div class="header-top">
+            <div>
+                <h1 class="company-name-title">{{ company.company_name }}</h1>
+                <div class="company-meta-pills">
+                    <span class="badge badge-primary">{{ company.sector }}</span>
+                    {% if company.sub_sector %}
+                    <span class="badge badge-primary" style="background: rgba(139, 92, 246, 0.15); color: var(--accent); border-color: rgba(139, 92, 246, 0.3)">
+                        {{ company.sub_sector }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;">
+                {% if company.website %}
+                <a href="{{ company.website }}" target="_blank" class="company-meta-link"><i class="fa-solid fa-globe"></i> Website</a>
+                {% endif %}
+                <div style="display: flex; gap: 0.75rem; font-size: 0.85rem;">
+                    {% if company.nse_url %}
+                    <a href="{{ company.nse_url }}" target="_blank" class="company-meta-link" style="color: var(--text-muted);"><i class="fa-solid fa-square-arrow-up-right"></i> NSE</a>
+                    {% endif %}
+                    {% if company.bse_url %}
+                    <a href="{{ company.bse_url }}" target="_blank" class="company-meta-link" style="color: var(--text-muted);"><i class="fa-solid fa-square-arrow-up-right"></i> BSE</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        {% if company.about_company %}
+        <p class="about-company-text">{{ company.about_company }}</p>
+        {% endif %}
+        
+        <div class="grid-4" style="margin-top: 2rem; border-top: 1px solid var(--card-border); padding-top: 1.5rem;">
+            <div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Face Value</div>
+                <div style="font-weight: 700; font-size: 1.1rem; color: var(--text-main)">₹ {{ company.face_value }}</div>
+            </div>
+            <div>
+                <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600;">Book Value</div>
+                <div style="font-weight: 700; font-size: 1.1rem; color: var(--text-main)">₹ {{ company.book_value }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Health Score section -->
+    {% if latest_score %}
+    <div class="card score-card">
+        <div class="score-radial">
+            <div class="score-circle" id="scoreConic">
+                <div class="score-circle-inner">
+                    <span class="score-number">{{ latest_score.overall_score|floatformat:0 }}</span>
+                    <span class="score-sub">Health Score</span>
+                </div>
+            </div>
+            <span class="badge {% if latest_score.overall_score >= 80 %}badge-success{% elif latest_score.overall_score >= 50 %}badge-primary{% else %}badge-danger{% endif %}" style="margin-top: 0.5rem;">
+                {{ latest_score.health_label }}
+            </span>
+        </div>
+        
+        <div class="score-dims">
+            <div class="dim-item">
+                <div class="dim-label">Profitability Score: <strong>{{ latest_score.profitability_score|floatformat:1 }}</strong></div>
+                <div class="dim-val-bar">
+                    <div class="dim-val-fill" style="width: {{ latest_score.profitability_score }}%; background: var(--success);"></div>
+                </div>
+            </div>
+            <div class="dim-item">
+                <div class="dim-label">Growth Score: <strong>{{ latest_score.growth_score|floatformat:1 }}</strong></div>
+                <div class="dim-val-bar">
+                    <div class="dim-val-fill" style="width: {{ latest_score.growth_score }}%; background: var(--primary);"></div>
+                </div>
+            </div>
+            <div class="dim-item">
+                <div class="dim-label">Leverage Score: <strong>{{ latest_score.leverage_score|floatformat:1 }}</strong></div>
+                <div class="dim-val-bar">
+                    <div class="dim-val-fill" style="width: {{ latest_score.leverage_score }}%; background: var(--accent);"></div>
+                </div>
+            </div>
+            <div class="dim-item">
+                <div class="dim-label">Cash Flow Score: <strong>{{ latest_score.cashflow_score|floatformat:1 }}</strong></div>
+                <div class="dim-val-bar">
+                    <div class="dim-val-fill" style="width: {{ latest_score.cashflow_score }}%; background: var(--warning);"></div>
+                </div>
+            </div>
+            <div class="dim-item">
+                <div class="dim-label">Dividend Score: <strong>{{ latest_score.dividend_score|floatformat:1 }}</strong></div>
+                <div class="dim-val-bar">
+                    <div class="dim-val-fill" style="width: {{ latest_score.dividend_score }}%; background: #e0f2fe;"></div>
+                </div>
+            </div>
+            <div class="dim-item">
+                <div class="dim-label">Trend Score: <strong>{{ latest_score.trend_score|floatformat:1 }}</strong></div>
+                <div class="dim-val-bar">
+                    <div class="dim-val-fill" style="width: {{ latest_score.trend_score }}%; background: var(--primary-hover);"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var score = {{ latest_score.overall_score }};
+            var conic = document.getElementById("scoreConic");
+            conic.style.background = `conic-gradient(var(--primary) 0%, var(--primary) ${score}%, rgba(255,255,255,0.05) ${score}%)`;
+        });
+    </script>
+    {% endif %}
+
+    <!-- Insights Grid (Pros & Cons) -->
+    {% if pros or cons %}
+    <div class="grid-2 insights-grid">
+        <!-- Pros -->
+        {% if pros %}
+        <div class="card insight-card" style="border-top: 3px solid var(--success);">
+            <h3 class="insight-title pro-title"><i class="fa-solid fa-circle-check"></i> Key Strengths (Pros)</h3>
+            <ul class="insight-list pro-list">
+                {% for pro in pros %}
+                <li>{{ pro }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Cons -->
+        {% if cons %}
+        <div class="card insight-card" style="border-top: 3px solid var(--danger);">
+            <h3 class="insight-title con-title"><i class="fa-solid fa-circle-xmark"></i> Key Risks (Cons)</h3>
+            <ul class="insight-list con-list">
+                {% for con in cons %}
+                <li>{{ con }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Charts Card -->
+    <div class="card detail-charts-card">
+        <div class="chart-selection-tabs">
+            <button class="chart-tab-btn active" onclick="switchChart(event, 'salesTrend')">Revenue & Net Profit</button>
+            <button class="chart-tab-btn" onclick="switchChart(event, 'deTrend')">Debt to Equity</button>
+            <button class="chart-tab-btn" onclick="switchChart(event, 'fcfTrend')">Free Cash Flow</button>
+        </div>
+
+        <!-- Sales & Profit Chart -->
+        <div class="detail-chart-wrapper active" id="salesTrend">
+            <canvas id="salesProfitChartCanvas"></canvas>
+        </div>
+        <!-- Debt to Equity Chart -->
+        <div class="detail-chart-wrapper" id="deTrend">
+            <canvas id="deChartCanvas"></canvas>
+        </div>
+        <!-- FCF Chart -->
+        <div class="detail-chart-wrapper" id="fcfTrend">
+            <canvas id="fcfChartCanvas"></canvas>
+        </div>
+    </div>
+
+    <!-- Financial Statement Tables Card -->
+    <div class="card tabs-card">
+        <div class="tabs-header">
+            <button class="tab-btn active" onclick="switchTab(event, 'plTab')">Profit & Loss</button>
+            <button class="tab-btn" onclick="switchTab(event, 'bsTab')">Balance Sheet</button>
+            <button class="tab-btn" onclick="switchTab(event, 'cfTab')">Cash Flow</button>
+        </div>
+
+        <!-- P&L Table -->
+        <div class="tab-content active" id="plTab">
+            <table class="detail-table">
+                <thead>
+                    <tr>
+                        <th>Reporting Period</th>
+                        <th class="numeric">Sales (Cr)</th>
+                        <th class="numeric">Expenses (Cr)</th>
+                        <th class="numeric">Operating Profit (Cr)</th>
+                        <th class="numeric">OPM%</th>
+                        <th class="numeric">Other Income (Cr)</th>
+                        <th class="numeric">Interest (Cr)</th>
+                        <th class="numeric">Net Profit (Cr)</th>
+                        <th class="numeric">EPS (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in pl_history %}
+                    <tr>
+                        <td><strong>{{ row.year.year_label }}</strong></td>
+                        <td class="numeric">{{ row.sales }}</td>
+                        <td class="numeric">{{ row.expenses }}</td>
+                        <td class="numeric">{{ row.operating_profit }}</td>
+                        <td class="numeric">{{ row.opm_pct_display|floatformat:2 }}%</td>
+                        <td class="numeric">{{ row.other_income }}</td>
+                        <td class="numeric">{{ row.interest }}</td>
+                        <td class="numeric" style="color: {% if row.net_profit >= 0 %}var(--success){% else %}var(--danger){% endif %};">{{ row.net_profit }}</td>
+                        <td class="numeric">{{ row.eps }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Balance Sheet Table -->
+        <div class="tab-content" id="bsTab">
+            <table class="detail-table">
+                <thead>
+                    <tr>
+                        <th>Reporting Period</th>
+                        <th class="numeric">Equity Capital (Cr)</th>
+                        <th class="numeric">Reserves (Cr)</th>
+                        <th class="numeric">Borrowings (Cr)</th>
+                        <th class="numeric">Other Liabilities (Cr)</th>
+                        <th class="numeric">Total Liabilities (Cr)</th>
+                        <th class="numeric">Fixed Assets (Cr)</th>
+                        <th class="numeric">Investments (Cr)</th>
+                        <th class="numeric">Total Assets (Cr)</th>
+                        <th class="numeric">Debt to Equity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in bs_history %}
+                    <tr>
+                        <td><strong>{{ row.year.year_label }}</strong></td>
+                        <td class="numeric">{{ row.equity_capital }}</td>
+                        <td class="numeric">{{ row.reserves }}</td>
+                        <td class="numeric">{{ row.borrowings }}</td>
+                        <td class="numeric">{{ row.other_liabilities }}</td>
+                        <td class="numeric">{{ row.total_liabilities }}</td>
+                        <td class="numeric">{{ row.fixed_assets }}</td>
+                        <td class="numeric">{{ row.investments }}</td>
+                        <td class="numeric">{{ row.total_assets }}</td>
+                        <td class="numeric">{{ row.debt_to_equity }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Cash Flow Table -->
+        <div class="tab-content" id="cfTab">
+            <table class="detail-table">
+                <thead>
+                    <tr>
+                        <th>Reporting Period</th>
+                        <th class="numeric">Operating Cash Flow (Cr)</th>
+                        <th class="numeric">Investing Cash Flow (Cr)</th>
+                        <th class="numeric">Financing Cash Flow (Cr)</th>
+                        <th class="numeric">Net Cash Flow (Cr)</th>
+                        <th class="numeric">Free Cash Flow (Cr)</th>
+                        <th class="numeric">Cash Conversion Ratio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in cf_history %}
+                    <tr>
+                        <td><strong>{{ row.year.year_label }}</strong></td>
+                        <td class="numeric" style="color: {% if row.operating_activity >= 0 %}var(--success){% else %}var(--danger){% endif %};">{{ row.operating_activity }}</td>
+                        <td class="numeric">{{ row.investing_activity }}</td>
+                        <td class="numeric">{{ row.financing_activity }}</td>
+                        <td class="numeric">{{ row.net_cash_flow }}</td>
+                        <td class="numeric" style="color: {% if row.free_cash_flow >= 0 %}var(--success){% else %}var(--danger){% endif %};">{{ row.free_cash_flow }}</td>
+                        <td class="numeric">{{ row.cash_conversion_ratio }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Scripting for interactive elements -->
+    <script>
+        // Tab switching
+        function switchTab(evt, tabId) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+                tabcontent[i].classList.remove("active");
+            }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+            document.getElementById(tabId).style.display = "block";
+            document.getElementById(tabId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // Chart switching
+        function switchChart(evt, chartWrapperId) {
+            var i, chartWrappers, tablinks;
+            chartWrappers = document.getElementsByClassName("detail-chart-wrapper");
+            for (i = 0; i < chartWrappers.length; i++) {
+                chartWrappers[i].classList.remove("active");
+            }
+            tablinks = document.getElementsByClassName("chart-tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("active");
+            }
+            document.getElementById(chartWrapperId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // Load ChartJS Graphs
+        document.addEventListener("DOMContentLoaded", function() {
+            var years = {{ chart_years|safe }};
+            
+            // 1. Sales & Profit Chart
+            var sales = {{ chart_sales|safe }};
+            var profits = {{ chart_profit|safe }};
+            var ctx1 = document.getElementById('salesProfitChartCanvas').getContext('2d');
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [
+                        {
+                            label: 'Sales (INR Cr)',
+                            data: sales,
+                            borderColor: 'rgba(6, 182, 212, 1)',
+                            backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Net Profit (INR Cr)',
+                            data: profits,
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#f8fafc' } }
+                    }
+                }
+            });
+
+            // 2. Debt to Equity Chart
+            var de = {{ chart_de|safe }};
+            var ctx2 = document.getElementById('deChartCanvas').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: years,
+                    datasets: [{
+                        label: 'Debt to Equity Ratio',
+                        data: de,
+                        backgroundColor: 'rgba(139, 92, 246, 0.6)',
+                        borderColor: 'rgba(139, 92, 246, 1)',
+                        borderWidth: 1.5,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#f8fafc' } }
+                    }
+                }
+            });
+
+            // 3. FCF Chart
+            var fcf = {{ chart_fcf|safe }};
+            var ctx3 = document.getElementById('fcfChartCanvas').getContext('2d');
+            new Chart(ctx3, {
+                type: 'line',
+                data: {
+                    labels: years,
+                    datasets: [{
+                        label: 'Free Cash Flow (INR Cr)',
+                        data: fcf,
+                        borderColor: 'rgba(245, 158, 11, 1)',
+                        backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8' } }
+                    },
+                    plugins: {
+                        legend: { labels: { color: '#f8fafc' } }
+                    }
+                }
+            });
+        });
+    </script>
+
+{% endblock %}

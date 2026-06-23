@@ -1,0 +1,367 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Bluestock | Company Comparison{% endblock %}
+
+{% block extra_css %}
+<style>
+    .selector-card {
+        margin-bottom: 2rem;
+        padding: 2rem;
+    }
+
+    .selector-form {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 1.5rem;
+    }
+
+    .selector-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        width: 300px;
+    }
+
+    .selector-select {
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid var(--card-border);
+        border-radius: 8px;
+        color: var(--text-main);
+        padding: 0.75rem 1rem;
+        font-family: var(--font-family);
+        font-size: 1rem;
+        width: 100%;
+        cursor: pointer;
+    }
+
+    .selector-select:focus {
+        border-color: var(--primary);
+        outline: none;
+    }
+
+    .vs-text {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--text-muted);
+        align-self: center;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Comparison Table Grid */
+    .compare-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .compare-side-card {
+        padding: 2rem;
+    }
+
+    .compare-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+        border-bottom: 1px solid var(--card-border);
+        padding-bottom: 1rem;
+    }
+
+    .compare-title {
+        font-size: 1.6rem;
+        font-weight: 800;
+    }
+
+    .compare-subtitle {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin-top: 0.25rem;
+    }
+
+    .compare-metrics {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .metric-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .metric-row:last-child {
+        border-bottom: none;
+    }
+
+    .metric-label {
+        color: var(--text-muted);
+        font-weight: 500;
+    }
+
+    .metric-val {
+        font-weight: 700;
+        font-size: 1.05rem;
+    }
+
+    /* Visual Chart Card */
+    .chart-card {
+        padding: 2rem;
+        margin-bottom: 3rem;
+    }
+
+    .chart-header {
+        font-size: 1.2rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        text-align: center;
+    }
+
+    .chart-container {
+        position: relative;
+        max-width: 700px;
+        margin: 0 auto;
+        height: 350px;
+    }
+
+    @media (max-width: 768px) {
+        .selector-form {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .selector-group {
+            width: 100%;
+        }
+        .vs-text {
+            align-self: center;
+        }
+        .compare-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+    <!-- Company Selector Form -->
+    <div class="card selector-card">
+        <form method="GET" action="{% url 'dashboard:compare' %}" class="selector-form">
+            <div class="selector-group">
+                <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Company 1</label>
+                <select name="c1" class="selector-select">
+                    <option value="">Select Ticker...</option>
+                    {% for comp in companies %}
+                    <option value="{{ comp.symbol }}" {% if comp.symbol == c1 %}selected{% endif %}>{{ comp.symbol }} - {{ comp.company_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="vs-text">VS</div>
+            
+            <div class="selector-group">
+                <label style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase;">Company 2</label>
+                <select name="c2" class="selector-select">
+                    <option value="">Select Ticker...</option>
+                    {% for comp in companies %}
+                    <option value="{{ comp.symbol }}" {% if comp.symbol == c2 %}selected{% endif %}>{{ comp.symbol }} - {{ comp.company_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit" class="btn"><i class="fa-solid fa-arrow-right-arrow-left"></i> Compare</button>
+        </form>
+    </div>
+
+    {% if comp1 and comp2 %}
+        <!-- Metric Cards Grid -->
+        <div class="compare-grid">
+            <!-- Company 1 Details -->
+            <div class="card compare-side-card" style="border-left: 4px solid var(--primary);">
+                <div class="compare-header">
+                    <div>
+                        <div class="compare-title">{{ comp1.profile.symbol }}</div>
+                        <div class="compare-subtitle">{{ comp1.profile.company_name }}</div>
+                    </div>
+                    <span class="badge {% if comp1.score >= 70 %}badge-success{% else %}badge-primary{% endif %}">{{ comp1.label }}</span>
+                </div>
+                
+                <div class="compare-metrics">
+                    <div class="metric-row">
+                        <span class="metric-label">Sector</span>
+                        <span class="metric-val">{{ comp1.profile.sector }}</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Annual Revenue / Sales</span>
+                        <span class="metric-val">{{ comp1.sales|floatformat:2 }} Cr</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Operating Profit Margin (OPM%)</span>
+                        <span class="metric-val">{{ comp1.opm|floatformat:2 }}%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Net Profit after Tax</span>
+                        <span class="metric-val">{{ comp1.net_profit|floatformat:2 }} Cr</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Debt to Equity Ratio</span>
+                        <span class="metric-val">{{ comp1.debt_to_equity|floatformat:2 }}</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Cash Conversion Ratio</span>
+                        <span class="metric-val">{{ comp1.ccr|floatformat:2 }}</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Overall ML Health Score</span>
+                        <span class="metric-val" style="color: var(--primary); font-size: 1.25rem;">{{ comp1.score|floatformat:1 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Company 2 Details -->
+            <div class="card compare-side-card" style="border-left: 4px solid var(--accent);">
+                <div class="compare-header">
+                    <div>
+                        <div class="compare-title" style="color: var(--accent);">{{ comp2.profile.symbol }}</div>
+                        <div class="compare-subtitle">{{ comp2.profile.company_name }}</div>
+                    </div>
+                    <span class="badge {% if comp2.score >= 70 %}badge-success{% else %}badge-primary{% endif %}">{{ comp2.label }}</span>
+                </div>
+                
+                <div class="compare-metrics">
+                    <div class="metric-row">
+                        <span class="metric-label">Sector</span>
+                        <span class="metric-val">{{ comp2.profile.sector }}</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Annual Revenue / Sales</span>
+                        <span class="metric-val">{{ comp2.sales|floatformat:2 }} Cr</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Operating Profit Margin (OPM%)</span>
+                        <span class="metric-val">{{ comp2.opm|floatformat:2 }}%</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Net Profit after Tax</span>
+                        <span class="metric-val">{{ comp2.net_profit|floatformat:2 }} Cr</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Debt to Equity Ratio</span>
+                        <span class="metric-val">{{ comp2.debt_to_equity|floatformat:2 }}</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Cash Conversion Ratio</span>
+                        <span class="metric-val">{{ comp2.ccr|floatformat:2 }}</span>
+                    </div>
+                    <div class="metric-row">
+                        <span class="metric-label">Overall ML Health Score</span>
+                        <span class="metric-val" style="color: var(--accent); font-size: 1.25rem;">{{ comp2.score|floatformat:1 }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Radar Comparison Chart -->
+        <div class="card chart-card">
+            <div class="chart-header">ML Health Score Dimension Comparison</div>
+            <div class="chart-container">
+                <canvas id="comparisonChart"></canvas>
+            </div>
+        </div>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                var ctx = document.getElementById('comparisonChart').getContext('2d');
+                var comparisonChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Overall Score', 'Profitability', 'Growth', 'Leverage', 'Cash Flow'],
+                        datasets: [
+                            {
+                                label: '{{ comp1.profile.symbol }}',
+                                data: [
+                                    {{ comp1.score }}, 
+                                    {{ comp1.profitability_score }}, 
+                                    {{ comp1.growth_score }}, 
+                                    {{ comp1.leverage_score }}, 
+                                    {{ comp1.ccr }} * 70  // normalized cash flow score
+                                ],
+                                backgroundColor: 'rgba(6, 182, 212, 0.2)',
+                                borderColor: 'rgba(6, 182, 212, 1)',
+                                borderWidth: 3,
+                                pointBackgroundColor: 'rgba(6, 182, 212, 1)',
+                            },
+                            {
+                                label: '{{ comp2.profile.symbol }}',
+                                data: [
+                                    {{ comp2.score }}, 
+                                    {{ comp2.profitability_score }}, 
+                                    {{ comp2.growth_score }}, 
+                                    {{ comp2.leverage_score }}, 
+                                    {{ comp2.ccr }} * 70  // normalized cash flow score
+                                ],
+                                backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                                borderColor: 'rgba(139, 92, 246, 1)',
+                                borderWidth: 3,
+                                pointBackgroundColor: 'rgba(139, 92, 246, 1)',
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                angleLines: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                },
+                                pointLabels: {
+                                    color: '#94a3b8',
+                                    font: {
+                                        size: 11,
+                                        weight: '600'
+                                    }
+                                },
+                                ticks: {
+                                    backdropColor: 'transparent',
+                                    color: '#94a3b8',
+                                    font: {
+                                        size: 9
+                                    }
+                                },
+                                min: 0,
+                                max: 100
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#f8fafc',
+                                    font: {
+                                        size: 12,
+                                        weight: '600'
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            });
+        </script>
+
+    {% else %}
+        <div class="card" style="text-align: center; padding: 4rem; color: var(--text-muted);">
+            <i class="fa-solid fa-arrow-right-arrow-left" style="font-size: 3rem; color: var(--primary); margin-bottom: 1.5rem;"></i>
+            <h2>Select two Nifty 100 companies above to begin comparison</h2>
+            <p style="margin-top: 0.5rem;">We will aggregate sales, OPM%, net profit, leverage, and health score dimensions side-by-side.</p>
+        </div>
+    {% endif %}
+
+{% endblock %}

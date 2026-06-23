@@ -1,0 +1,10 @@
+.env
+venv/
+__pycache__/
+*.pyc
+data/clean/
+data/raw/
+db.sqlite3
+.idea/
+.vscode/
+.gemini/
